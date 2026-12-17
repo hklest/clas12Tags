@@ -161,7 +161,6 @@ export CCDB_CONNECTION="sqlite:///<ccdb_sqlite>"
   -o sim_reco.hipo \
   -- \
   -Xmx6g \
-  -Dahdc.simcuts=true \
   -Dalert.status.run=23014 \
   -Dalert.status.apply=true \
   -Dahdc.kf.frame.ccdb=true
