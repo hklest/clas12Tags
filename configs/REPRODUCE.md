@@ -105,6 +105,8 @@ Key parameter names used in the example JSON files:
 - `thr_0`, `sig_ZS`, `thr_mean_L`: zero-suppression threshold center, width, and effective per-layer mean threshold in ADC.
 - `dn` / `up`: downstream / upstream ends of each ATOF bar.
 - `low_frac`, `main_median_tot`, `empirical_bayes_shrinkage_k`: fraction of hits in the low-ToT band, median ToT of the main peak, and empirical-Bayes shrinkage count `k` toward the global prior.
+- Additional AHDC model keys: `n_pre`/`n_post` (pre-trigger and post-pulse samples kept in each readout window); `cm_dc_frac`, `cm_incoherent_frac`, `cm_thr_coef` (common-mode DC fraction, wire-uncorrelated fraction, and threshold-shift coefficient); `k_ion`, `beta_occ` (ionization-efficiency slope and occupancy-dependent threshold shift); `alpha_dip_coef`, `alpha_xy_coef`, `dt_50_anchor_ns`, `cfa_time_offset_ns`, `w_str` (drift-jitter angular terms, 50% leading-edge anchor shift, extra front-end time offset, and reserved time-walk stretch weight); `sim_2p24GeV_raw_3bin_median` / `auto_threshold_3bin_median` (3-sample median ADC references for auto gain scaling).
+- Additional ATOF model keys: `p_zn_L`/`p_zn_R` (left/right `z`-neighbor wedge crosstalk probabilities), `fold_start_e_end_MeV`/`fold_width_e_end_MeV` (bar-end ToT fold-over turn-on and width), `p_z_migrate` (wedge `z`-bin migration probability), `target_z1_tol_rel` (proton Birks reference tolerance), `off_proton_prompt_rate_track_a`/`_b` (prompt off-proton background rates for the two reconstruction configurations).
 
 This step produces an intermediate digitized signal HIPO (`sim_dgtz.hipo`) for background merging.
 
@@ -133,7 +135,7 @@ export CCDB_CONNECTION="sqlite:///<ccdb_sqlite>"
 
 ### 5.2 High-Current 300 nA / 325 nA Merge
 
-For high-current runs (`300nA_23011`, `325nA_22606`, `325nA_22627`), append the corresponding `bg_extra_args` from `example_high_current_merging.json` (plus optional innermost-layer space-charge broadening `-ahdcScJitterInnerNs` and overlap-capture / drift delay `-ahdcBgOverlapDropProb`, `-ahdcScDelayBaseNs`):
+For high-current runs (`300nA_23011`, `325nA_22606`, `325nA_22627`), append the corresponding `bg_extra_args` from `example_high_current_merging.json` (where `-bgPhiRot 1` randomly rotates background events in azimuth and `-ahdcPedShift` adds a baseline shift in ADC; optional innermost-layer space-charge broadening `-ahdcScJitterInnerNs` and overlap-capture / drift delay `-ahdcBgOverlapDropProb`, `-ahdcScDelayBaseNs` are not set in the example JSON):
 
 ```bash
 <coatjava_dir>/bin/bg-merger \
