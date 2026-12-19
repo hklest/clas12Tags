@@ -1,33 +1,33 @@
 # Reproducing ALERT Simulation & Reconstruction Validation
 
-This directory contains sanitized example calibration decks, CCDB table schemas/examples, and GEMC cards corresponding to the validation plots in `../plots/`. All site-specific filesystem paths have been replaced with generic placeholders (`<clas12Tags_dir>`, `<coatjava_dir>`, `<ccdb_sqlite>`, `<bg_dir>`, etc.).
+This directory contains example calibration files, CCDB table schemas and Run 23014 examples, and a GEMC configuration card corresponding to the validation plots in `../plots/`. All site-specific filesystem paths are replaced with placeholders (`<clas12Tags_dir>`, `<coatjava_dir>`, `<ccdb_sqlite>`, `<bg_dir>`, etc.).
 
 ---
 
 ## 1. Prerequisites
 
-1. **Geometry (`clas12Tags`)**: Checkout `fix/alert-ahdc-k3-geometry-overlaps` (commit `1c25d48`), which updates:
-   - `geometry_source/alert/ahdc_factory.groovy` (loads `/geometry/alert/ahdc/layer_alignment` and `/geometry/alert/ahdc/wire_alignment`, trims SL2–SL4 subcells to `1.95 mm` radial half-width, orders `G4GenericTrap` XY vertices CCW)
-   - `geometry_source/alert/materials.pl` & `ahdc_geometry_java.pl` (`AHDCgas` `0.000501544 g/cm^3` 80:20 He:CO2 by volume; `AHDCclearHe` inner clear-space tube `r = 4.0..27.95 mm`)
+1. **Geometry ([`gemc/clas12Tags#95`](https://github.com/gemc/clas12Tags/pull/95), commit `1c25d48`)**, which updates:
+   - `geometry_source/alert/ahdc_factory.groovy` (loads `/geometry/alert/ahdc/layer_alignment` and `/geometry/alert/ahdc/wire_alignment`, trims superlayer 2–4 cells to `1.95 mm` radial half-width, orders `G4GenericTrap` XY vertices counter-clockwise on both `z` faces)
+   - `geometry_source/alert/materials.pl` and `ahdc_geometry_java.pl` (`AHDCgas` `0.000501544 g/cm^3`, 80:20 He:CO2 by volume using mass fractions; `AHDCclearHe` inner helium tube `r = 4.0–27.95 mm`)
    - `experiments/clas12/alert/alert__{geometry,materials,volumes}_{default,rga_fall2018}.txt`
-2. **COATJAVA (`coatjava` branches)**:
-   - `fix/alert-status-map-and-kf-nan`: CCDB status-map masking (`/calibration/alert/{ahdc,atof}/status`) and finite/non-zero-momentum `AHDC::kftrack` + `KFitter` guards
-   - `fix/alert-frame-offset-ccdb`: CCDB `/geometry/alert/frame_offset` lookup in `ALERTEngine` (and `GFitEngineAdapter` on the global-fit stack)
-   - `feat/alert-bg-merger-high-current`: `EventMerger` / `ADCTDCMerger` ALERT waveform/TDC background merging and high-current (`300 nA` / `325 nA`) space-charge / gain-sag / ToT-droop / overlap-capture modeling
-3. **CCDB SQLite / Server**: Standard CLAS12 CCDB populated with the optional ALERT tables below for target runs.
+2. **COATJAVA PRs** (independent, can be applied in any order):
+   - [`hklest/coatjava#1`](https://github.com/hklest/coatjava/pull/1): Optional CCDB dead-channel masking (`/calibration/alert/{ahdc,atof}/status`) and finite / non-zero-momentum checks for `AHDC::kftrack` in `KFitter`, `RecoBankWriter`, and `ALERTEngine`
+   - [`hklest/coatjava#2`](https://github.com/hklest/coatjava/pull/2): Optional CCDB `/geometry/alert/frame_offset` lookup in `ALERTEngine`
+   - [`hklest/coatjava#3`](https://github.com/hklest/coatjava/pull/3): ALERT `AHDC::wf` and multi-hit `ATOF::tdc` background merging in `EventMerger` / `ADCTDCMerger` / `BackgroundEngine`, with optional high-beam-current (`300 nA` / `325 nA`) detector effects
+3. **CCDB SQLite file or server**: Standard CLAS12 CCDB populated with the optional ALERT tables below for the target runs.
 
 ---
 
-## 2. Optional CCDB Tables Registration
+## 2. Optional CCDB Tables
 
 ### 2.1 Channel Status Maps (`alert_ahdc_status_schema_and_23014_example.tsv`, `alert_atof_status_schema_and_23014_example.tsv`)
 
-Status code convention (`0 < status < 5` hits are filtered out in `HitReader` / `HitFinder`):
+Status code convention (`0 < status < 5` hits are dropped in `HitReader` / `HitFinder`):
 - `0`: live / nominal channel
-- `1..4`: dead / masked channel (dropped prior to clustering and ATOF bar pairing)
+- `1..4`: dead / masked channel (dropped before clustering and ATOF bar pairing)
 - `5`: weak / noisy channel (kept in reconstruction)
 
-Example CCDB registration using the included Run 23014 example files:
+Example CCDB registration using the included Run 23014 tables:
 
 ```bash
 export CCDB_CONNECTION="sqlite:///<ccdb_sqlite>"
@@ -44,13 +44,13 @@ ccdb add /calibration/alert/ahdc/status -v default -r 23013-23014 ahdc_23014.txt
 ccdb add /calibration/alert/atof/status -v default -r 23014-23014 atof_23014.txt
 ```
 
-Leave `run 11` (standard MC) unmasked (`status = 0` for all channels) or absent to preserve exact unmasked baseline parity.
+Leave run `11` (standard simulation) unmasked (`status = 0` for all channels) or omit the table to reproduce the exact unmasked baseline.
 
 ### 2.2 Frame Offset Table (`/geometry/alert/frame_offset`)
 
 `ALERTEngine` reads `/geometry/alert/frame_offset` (`nRows=1`, `nColumns=6`: `sector int, layer int, component int, dx double, dy double, dz double`, in mm; falls back to legacy `(torus > 0) ? -67.0 : -36.0` mm when absent).
 
-For RG-L 2.24 GeV FD-aligned replay (`fd85`, `dz = -40.5271 mm`):
+For RG-L 2.24 GeV replay with the updated forward-detector alignment (`dz = -40.5271 mm`):
 
 ```bash
 cat > frame_offset_rgl.txt <<'EOF'
@@ -65,48 +65,56 @@ ccdb add /geometry/alert/frame_offset -v default -r 21284-23065 frame_offset_rgl
 
 ## 3. Step 1 — GEMC Simulation (`clas12Tags`)
 
-Run GEMC 6.1+ from inside `<clas12Tags_dir>` (or with `CLAS12_GEOMETRY_DIR=<clas12Tags_dir>`) using `rgl_spring2025_H2_k3_aligned_example.gcard` and a LUND input file (`<lund_input>.lund`):
+Run GEMC 6.1 or newer from `<clas12Tags_dir>` (or with `CLAS12_GEOMETRY_DIR=<clas12Tags_dir>`) using `example_rgl_spring2025_h2_aligned.gcard` and a LUND input file (`<lund_input>.lund`):
 
 ```bash
 cd <clas12Tags_dir>
 gemc \
-  <configs_dir>/rgl_spring2025_H2_k3_aligned_example.gcard \
+  <configs_dir>/example_rgl_spring2025_h2_aligned.gcard \
   -USE_GUI=0 \
   -N=2500 \
   -INPUT_GEN_FILE="LUND, <lund_input>.lund" \
   -OUTPUT="hipo, sim_gemc.hipo"
 ```
 
-### Geometry Overlap & CCW Trap Verification
-
-To verify zero AHDC Geant4 volume overlaps (`gemc_overlaps_ahdc == 0`):
+### Checking for AHDC Geant4 Volume Overlaps
 
 ```bash
 gemc \
-  <configs_dir>/rgl_spring2025_H2_k3_aligned_example.gcard \
+  <configs_dir>/example_rgl_spring2025_h2_aligned.gcard \
   -USE_GUI=0 -N=10 -CHECK_OVERLAPS=1 \
   -OUTPUT="hipo, overlap_check.hipo" | tee overlap_check.log
 
-grep -E "Overlap is detected.*(superlayer|ahdc_cell|ahdc_mother)" overlap_check.log
+grep -E "Overlap is detected.*(superlayer|ahdc_cell)" overlap_check.log
+# Expected: no output (0 AHDC cell/superlayer overlaps).
+# The 16 existing overlaps in mechanical support rings (including ahdc_mother:1) are unchanged by PR #95.
 ```
 
 ---
 
-## 4. Step 2 — Realistic AHDC + ATOF Digitization (`calib_ahdc_v2_example.json`, `calib_atof_v2_example.json`)
+## 4. Step 2 — AHDC + ATOF Digitization (`example_ahdc_digitization.json`, `example_atof_digitization.json`)
 
-The `pid_v2` / S5 digitization stage takes `sim_gemc.hipo` (`MC::True` + `AHDC::adc`/`ATOF::tdc`) and generates:
-- **AHDC** (`calib_ahdc_v2_example.json`): CR-(RC)^n `gamma` DREAM pulse model (`t0 = -115.38 ns`, `tau = 125.41 ns`, `n = 2.157`, `48 ns` sampling, `8 ns` fine-timestamp bins, `L42/L51` coherent common-mode noise `27.78 / 41.08 ADC`, zero-suppression & gain calibration per layer, `dead_wires`/`weak_wires` from status map).
-- **ATOF** (`calib_atof_v2_example.json`): Birks-quenched (`kB = 0.025 cm/MeV`) 720-channel empirical-Bayes ToT/efficiency model, near-SiPM collapse roll-off, per-end TDC survival, wedge saturation, and `z`/`phi`/late-echo crosstalk.
+These JSON files document the example digitization parameters (not directly read by upstream COATJAVA) fitted to run 23014 even-numbered events; odd-numbered events were held out for validation:
 
-Outputs an intermediate digitized signal HIPO (`sim_dgtz.hipo`) ready for background merging.
+- **AHDC** (`example_ahdc_digitization.json`): CR-(RC)^n gamma pulse model for the DREAM frontend ASIC (`t0 = -115.38 ns`, `tau = 125.41 ns`, `n = 2.157`, `48 ns` sampling, `8 ns` fine-timestamp bins, coherent common-mode noise of `27.78 / 41.08 ADC` in outer layers `42` and `51`, zero-suppression and per-layer gain calibration, dead/weak wires from status map).
+- **ATOF** (`example_atof_digitization.json`): Birks-quenched (`kB = 0.025 cm/MeV`) 720-channel empirical-Bayes time-over-threshold (ToT) and efficiency model, near-SiPM roll-off, per-end TDC survival, wedge saturation, and `z`/`phi`/late-echo crosstalk.
+
+Key parameter names used in the example JSON files:
+- `g_L`, `eps_L`, `r_wire_75na`: per-layer relative gain, hit efficiency, and 75 nA wire hit rate across AHDC layer codes `[11, 21, 22, 31, 32, 41, 42, 51]`.
+- `qrms_white_adc`, `ped_wander_adc`, `cm_*`: uncorrelated readout noise, baseline wander, and outer-layer common-mode noise (`cm_sigma_42_adc`, `cm_sigma_51_adc`).
+- `thr_0`, `sig_ZS`, `thr_mean_L`: zero-suppression threshold center, width, and effective per-layer mean threshold in ADC.
+- `dn` / `up`: downstream / upstream ends of each ATOF bar.
+- `low_frac`, `main_median_tot`, `empirical_bayes_shrinkage_k`: fraction of hits in the low-ToT band, median ToT of the main peak, and empirical-Bayes shrinkage count `k` toward the global prior.
+
+This step produces an intermediate digitized signal HIPO (`sim_dgtz.hipo`) for background merging.
 
 ---
 
-## 5. Step 3 — Background Merging (`bg-merger` / `calib_hc_merge_example.json`)
+## 5. Step 3 — Background Merging (`bg-merger`, `example_high_current_merging.json`)
 
 ### 5.1 Nominal 75 nA Merge (Run 23014)
 
-Using the parameters in `calib_hc_merge_example.json` (`regimes.75nA_23014`):
+Using the parameters in `example_high_current_merging.json` (`regimes.75nA_23014`):
 
 ```bash
 export CCDB_CONNECTION="sqlite:///<ccdb_sqlite>"
@@ -123,9 +131,9 @@ export CCDB_CONNECTION="sqlite:///<ccdb_sqlite>"
   <bg_dir>/bg_23014.hipo
 ```
 
-### 5.2 High-Current 300 nA / 325 nA Merge (`calib_hc_merge_example.json`)
+### 5.2 High-Current 300 nA / 325 nA Merge
 
-For high-current runs (`300nA_23011`, `325nA_22606`, `325nA_22627`), append the `bg_extra_args` from `calib_hc_merge_example.json` (plus optional L11 inner space-charge broadening `-ahdcScJitterInnerNs` and overlap-capture / drift delay `-ahdcBgOverlapDropProb`, `-ahdcScDelayBaseNs`):
+For high-current runs (`300nA_23011`, `325nA_22606`, `325nA_22627`), append the corresponding `bg_extra_args` from `example_high_current_merging.json` (plus optional innermost-layer space-charge broadening `-ahdcScJitterInnerNs` and overlap-capture / drift delay `-ahdcBgOverlapDropProb`, `-ahdcScDelayBaseNs`):
 
 ```bash
 <coatjava_dir>/bin/bg-merger \
@@ -166,25 +174,28 @@ export CCDB_CONNECTION="sqlite:///<ccdb_sqlite>"
   -Dahdc.kf.frame.ccdb=true
 ```
 
-Useful JVM overrides:
-- `-Dalert.status.apply=false`: disable CCDB status masking while preserving byte-identical unmasked output.
+Runtime JVM options:
+- `-Dalert.status.apply=false`: disable CCDB status masking (produces output identical to unmasked reconstruction).
 - `-Dalert.status.run=<run>`: override the run number used for `/calibration/alert/{ahdc,atof}/status` (or set `statusRun: "<run>"` in YAML engine configuration).
 - `-Dahdc.kf.frame.ccdb=false`: revert to legacy torus-sign frame offset (`-67 mm` / `-36 mm`).
 - `-Dahdc.kf.frameoffset=<mm>`: explicit numeric override in mm.
 
-### 6.2 Unit Tests & Validation Checks
+### 6.2 Unit Tests & Expected Validation Results
 
-Run the COATJAVA unit tests for each topic branch:
+Run the COATJAVA unit tests on the corresponding PR branch:
 
 ```bash
-# Background merger (26 tests in AlertMergerTest)
-mvn -o -pl common-tools/clas-analysis -Dtest=AlertMergerTest -DskipTests=false test
+# Status map & Kalman-filter row checks (coatjava#1; 4 SQLite tests run when -Dalert.test.ccdb.sqlite is supplied)
+mvn -o -pl reconstruction/alert -Dtest=AlertStatusMapTest,RecoBankWriterTest -DskipTests=false test
 
-# Status map, KF NaN filtering, and frame offset tests
-mvn -o -pl reconstruction/alert -Dtest=AlertStatusMapTest,RecoBankWriterTest,FrameOffsetIntegrationTest -DskipTests=false test
+# Frame offset lookup (coatjava#2; builds its own temporary SQLite CCDB)
+mvn -o -pl reconstruction/alert -Dtest=FrameOffsetIntegrationTest -DskipTests=false test
+
+# Background merger (coatjava#3; 26 tests in AlertMergerTest)
+mvn -o -pl common-tools/clas-analysis,reconstruction/bg -am -Dtest=AlertMergerTest -DskipTests=false -Dsurefire.failIfNoSpecifiedTests=false test
 ```
 
-Expected parity outcomes on validation runs:
-- **Status masking**: `0` hits on masked (`0 < status < 5`) AHDC/ATOF channels across runs `23014`, `22981`, and `22772`; `0` ATOF hits in run `22981`; exact `0/550` track difference on Run 11 unmasked control.
-- **KF row hygiene**: `0` non-finite or zero-momentum rows written to `AHDC::kftrack`.
-- **P2 vertex & angle closure**: FD `dvz,e` median `-0.07 mm` (`<= 1.5 mm`), KF `dtheta` median `+0.49 deg` (`<= 1.5 deg`), GF slope `[200, 350)` `0.900` MC vs `0.926` Data (`Delta s = -0.027`).
+Expected validation outcomes (see `../plots/`):
+- **Dead-channel masking**: `0` hits on masked (`0 < status < 5`) AHDC/ATOF channels across runs `23014`, `22981`, and `22772`; `0` ATOF hits in run `22981`; `0/550` differing Kalman-fit tracks on the Run 11 unmasked control.
+- **Kalman-fit bank checks**: `0` non-finite or zero-momentum rows written to `AHDC::kftrack`.
+- **Vertex & angle alignment (full chain, 2.24 GeV elastic H2)**: forward-detector electron `v_z` residual median `-0.07 mm` (`|median| <= 1.5 mm`), AHDC Kalman-fit proton polar-angle bias median `+0.49 deg` (`|median| <= 1.5 deg`), global-fit momentum response slope `[200, 350) MeV/c` of `0.900` (simulation) vs `0.926` (run 23014 data, `Delta s = -0.027`).

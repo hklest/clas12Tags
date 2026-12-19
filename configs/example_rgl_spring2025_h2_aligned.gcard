@@ -1,5 +1,5 @@
 <gcard>
-	<!-- Alert Target and k3-aligned ALERT (clas12Tags PR fix/alert-ahdc-k3-geometry-overlaps: 0.501544 mg/cm3 gas + 8-sector AHDC alignment + CCW traps) -->
+	<!-- ALERT target and aligned ALERT geometry (gemc/clas12Tags#95: 0.501544 mg/cm3 80:20 He:CO2 gas + CCDB AHDC alignment + counter-clockwise traps) -->
 	<detector name="experiments/clas12/targets/target" factory="TEXT" variation="rgl_spring2025_H2"/>
 	<detector name="experiments/clas12/alert/alert" factory="TEXT" variation="default"/>
 

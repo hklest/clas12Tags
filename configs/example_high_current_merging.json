@@ -1,18 +1,7 @@
 {
-  "schema_version": "s4_calib_hc_merge_v1",
-  "package": "S4",
-  "tools": {
-    "bg_merger_jar": "<coatjava_build>/bg-merger-sim.jar",
-    "sim_atof_kf_jar": "<coatjava_build>/alert-sim-atof-kf.jar",
-    "ccdb_sim": "<ccdb_dir>/ccdb_sim.sqlite",
-    "sim_mc_alert_yml": "<yaml_dir>/sim_mc_alert.yml",
-    "sim_mc_fd_yml": "<yaml_dir>/sim_mc_fd.yml",
-    "wire_rates_npz": "<ref_dir>/ahdc_wire_rates_by_run.npz",
-    "s2_params": "<calib_dir>/calib_ahdc_v2_example.json",
-    "s3_params": "<calib_dir>/calib_atof_v2_example.json"
-  },
-  "s2_base_gain_scale_explicit": "3.178081",
-  "s4_base_bg_args": [
+  "description": "Example bg-merger parameters for ALERT waveform/TDC background merging at 75 nA (run 23014), 300 nA (run 23011), 325 nA (runs 22606, 22627), D2 (run 22995), and He4 (run 23007). See REPRODUCE.md for CLI usage.",
+  "base_gain_scale_explicit": "3.178081",
+  "base_bg_args": [
     "-d",
     "AHDC,ATOF",
     "-s",
@@ -24,7 +13,7 @@
     "-ahdcSigBase",
     "261.0"
   ],
-  "stale_banks": [
+  "stale_banks_removed_before_re_reco": [
     "AHDC::adc",
     "AHDC::hits",
     "AHDC::preclusters",
@@ -42,25 +31,25 @@
   ],
   "regimes": {
     "75nA_23014": {
-      "input": "<mc_dir>/00.hipo",
+      "input": "<sim_dgtz.hipo>",
       "bg_hipo": "<bg_dir>/bg_23014.hipo",
       "ahdc_shift": -114.44860291485088,
       "atof_shift": -5832,
       "base_gain_scale": "auto",
       "current_scale": 1.0,
-      "wire_rates_run": "23014",
+      "run": "23014",
       "bg_extra_args": [],
-      "wall_mm": 0.06,
+      "target_wall_mm": 0.06,
       "species": "H2"
     },
     "300nA_23011": {
-      "input": "<mc_dir>/00.hipo",
+      "input": "<sim_dgtz.hipo>",
       "bg_hipo": "<bg_dir>/bg_23011.hipo",
       "ahdc_shift": -115.17,
       "atof_shift": -5879,
       "base_gain_scale": "auto",
       "current_scale": 1.0,
-      "wire_rates_run": "23011",
+      "run": "23011",
       "bg_extra_args": [
         "-ahdcOccRef",
         "0.125",
@@ -91,17 +80,17 @@
         "-xATOFf",
         "0.75"
       ],
-      "wall_mm": 0.06,
+      "target_wall_mm": 0.06,
       "species": "H2"
     },
     "325nA_22606": {
-      "input": "<mc_dir>/00.hipo",
+      "input": "<sim_dgtz.hipo>",
       "bg_hipo": "<bg_dir>/bg_23011.hipo",
       "ahdc_shift": -115.17,
       "atof_shift": -5879,
       "base_gain_scale": "auto",
       "current_scale": 1.0,
-      "wire_rates_run": "22606",
+      "run": "22606",
       "bg_extra_args": [
         "-xAHDCf",
         "1.18",
@@ -132,17 +121,17 @@
         "-ahdcPileupExtraProb",
         "0.0025"
       ],
-      "wall_mm": 0.06,
+      "target_wall_mm": 0.06,
       "species": "H2"
     },
     "325nA_22627": {
-      "input": "<mc_dir>/00.hipo",
+      "input": "<sim_dgtz.hipo>",
       "bg_hipo": "<bg_dir>/bg_23011.hipo",
       "ahdc_shift": -115.17,
       "atof_shift": -5879,
       "base_gain_scale": "auto",
       "current_scale": 1.0,
-      "wire_rates_run": "22627",
+      "run": "22627",
       "bg_extra_args": [
         "-xAHDCf",
         "0.70",
@@ -173,31 +162,31 @@
         "-ahdcPileupExtraProb",
         "0.0025"
       ],
-      "wall_mm": 0.06,
+      "target_wall_mm": 0.06,
       "species": "H2"
     },
     "d2_22995": {
-      "input": "<mc_dir>/pgun_d_dev.hipo",
+      "input": "<sim_dgtz.hipo>",
       "bg_hipo": "<bg_dir>/bg_22995.hipo",
       "ahdc_shift": -114.66,
       "atof_shift": -5846,
       "base_gain_scale": "3.178081",
       "current_scale": 1.0,
-      "wire_rates_run": "22995",
+      "run": "22995",
       "bg_extra_args": [],
-      "wall_mm": 0.06,
+      "target_wall_mm": 0.06,
       "species": "D2"
     },
     "he4_23007": {
-      "input": "<mc_dir>/pgun_he4_dev.hipo",
+      "input": "<sim_dgtz.hipo>",
       "bg_hipo": "<bg_dir>/bg_23007.hipo",
       "ahdc_shift": -114.48,
       "atof_shift": -5834,
       "base_gain_scale": "3.178081",
       "current_scale": 1.0,
-      "wire_rates_run": "23007",
+      "run": "23007",
       "bg_extra_args": [],
-      "wall_mm": 0.06,
+      "target_wall_mm": 0.06,
       "species": "He4"
     }
   }

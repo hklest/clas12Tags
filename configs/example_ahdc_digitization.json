@@ -1,0 +1,304 @@
+{
+  "description": "Example AHDC waveform digitization parameters fitted to run 23014 even-numbered events (2.24 GeV elastic H2, 200-300 MeV/c protons). Odd-numbered events were held out for validation. See REPRODUCE.md.",
+  "pulse_model": {
+    "model": "CR_RC_n_gamma",
+    "A": 0.98,
+    "t0_ns": -115.38,
+    "tau_ns": 125.41,
+    "n": 2.157,
+    "peak_norm": true,
+    "target_baseline_adc": 261.0,
+    "fine_ts_offset_ns": 34.0,
+    "kernel_weights": [
+      1.0,
+      3.0,
+      4.0,
+      5.0,
+      4.0,
+      2.0,
+      1.0
+    ],
+    "base_gain_scales": {
+      "elastic_2p24GeV": 3.178081,
+      "elastic_6p47GeV_sim": 3.312634,
+      "sim_2p24GeV_unaligned": 1.65,
+      "sim_2p24GeV_aligned_geometry": 4.9564,
+      "sim_2p24GeV_raw_3bin_median": 157.7917,
+      "auto_threshold_3bin_median": 120.0
+    },
+    "sat_knee_adc": 3500.0,
+    "soft_sat_plateau": 3750.0,
+    "sat_span_adc": 350.0,
+    "sat_tail_slope": 0.03,
+    "adc_clip": 4095
+  },
+  "zero_suppression_and_clock": {
+    "sampling_ns": 48.0,
+    "tick_ns": 8.0,
+    "active_ts_states": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "n_pre": 4,
+    "n_post": 1,
+    "max_readout_samples": 20,
+    "zs_shape_thr_adc": 11.5,
+    "min_readout_samples": 5
+  },
+  "noise_and_common_mode": {
+    "layers": [
+      11,
+      21,
+      22,
+      31,
+      32,
+      41,
+      42,
+      51
+    ],
+    "qrms_white_adc": [
+      6.0,
+      5.8,
+      5.6,
+      5.4,
+      5.4,
+      5.2,
+      6.4,
+      7.6
+    ],
+    "ped_wander_adc": [
+      8.5,
+      6.5,
+      6.5,
+      6.5,
+      6.5,
+      6.5,
+      3.8,
+      3.8
+    ],
+    "cm_freq_mhz": 2.3,
+    "cm_sigma_42_adc": 27.783,
+    "cm_sigma_51_adc": 41.077,
+    "cm_incoherent_frac": 0.0,
+    "cm_dc_frac": 0.97
+  },
+  "hit_efficiency_and_dead_wires": {
+    "layers": [
+      11,
+      21,
+      22,
+      31,
+      32,
+      41,
+      42,
+      51
+    ],
+    "g_L": [
+      0.58809,
+      0.52072,
+      0.54544,
+      0.54773,
+      0.53567,
+      0.53092,
+      0.60275,
+      0.693
+    ],
+    "sigma_ln_gain_extra": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "eps_L": [
+      0.99379,
+      0.9827,
+      0.97821,
+      0.99605,
+      0.99854,
+      0.99682,
+      0.99909,
+      0.99909
+    ],
+    "k_ion": 0.32377,
+    "w_eff_ion_mev": 0.0,
+    "thr_0": 54.1018,
+    "sig_ZS": 6.6835,
+    "beta_occ": 54.723,
+    "r_wire_75na": [
+      0.1996,
+      0.1027,
+      0.0926,
+      0.071,
+      0.068,
+      0.055,
+      0.1232,
+      0.1512
+    ],
+    "cm_sigma_eff": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      27.783,
+      41.077
+    ],
+    "cm_thr_coef": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.33225,
+      0.00011
+    ],
+    "thr_mean_L": [
+      65.0245,
+      59.7219,
+      59.1692,
+      57.9871,
+      57.823,
+      57.1116,
+      97.8577,
+      62.3803
+    ],
+    "dead_wires": {},
+    "weak_wires": {}
+  },
+  "correlated_drops": {
+    "enabled": true,
+    "n_sectors": 12,
+    "sector_eff_30deg": [
+      1.0,
+      0.995,
+      0.99,
+      0.99,
+      0.995,
+      1.0,
+      0.995,
+      0.99,
+      0.985,
+      0.99,
+      0.995,
+      1.0
+    ],
+    "layer_eff": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "corr_drop_11_21": 0.012,
+    "corr_drop_41_42_51": 0.003,
+    "corr_drop_41_42": 0.01
+  },
+  "drift_jitter": {
+    "enabled": true,
+    "layers": [
+      11,
+      21,
+      22,
+      31,
+      32,
+      41,
+      42,
+      51
+    ],
+    "sigma_core_by_layer_ns": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "alpha_dip_coef": 0.0,
+    "alpha_xy_coef": 0.0,
+    "adc_high_knee": 250.0,
+    "adc_high_norm": 250.0,
+    "adc_high_coef": 0.0,
+    "f_tail_base": 0.0,
+    "f_tail_doca_slope": 0.0,
+    "f_tail_alpha_slope": 0.0,
+    "f_tail_adc_slope": 0.0,
+    "mu_core_ns": 0.0,
+    "mu_tail_ns": 0.0,
+    "sigma_tail_ns": 55.0,
+    "mu_core_by_layer_ns": [
+      3.35,
+      5.37,
+      0.47,
+      -2.69,
+      -3.03,
+      -5.17,
+      -7.54,
+      -15.0
+    ]
+  },
+  "tot_shaping": {
+    "enabled": true,
+    "layers": [
+      11,
+      21,
+      22,
+      31,
+      32,
+      41,
+      42,
+      51
+    ],
+    "peak_norm": true,
+    "proportional_t0": true,
+    "anchored_t0": true,
+    "dt_50_anchor_ns": -8.081887,
+    "cfa_time_offset_ns": 0.0,
+    "w_str": 0.0,
+    "tau_min_scale": 0.35,
+    "tau_max_scale": 1.8,
+    "tau_0_scale": 0.9895,
+    "alpha_tau_doca": -0.06268,
+    "alpha_tau_lnadc": 0.19309,
+    "adc_ref_scale": 150.0,
+    "adc_floor": 20.0,
+    "t_ref_ns": 449.21,
+    "sigma_tau": [
+      0.18,
+      0.18,
+      0.18,
+      0.18,
+      0.18,
+      0.18,
+      0.18,
+      0.18
+    ]
+  },
+  "fit_provenance": {
+    "allowed_runs": [
+      23014
+    ],
+    "momentum_window_mev": [
+      200.0,
+      300.0
+    ],
+    "event_selection": "even-numbered events only (odd events held out for validation)",
+    "held_out_regions": [
+      "odd-numbered events (event % 2 == 1)",
+      "300-600 MeV/c proton efficiency and ATOF-matching fraction"
+    ]
+  }
+}
